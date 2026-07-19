@@ -58,7 +58,11 @@ export const generateRoutes = async (files: File[]) => {
 
     const url = buildRouteUrl(directory + name)
     const priority = calculatePriority(url)
-    const exports = await import(path.join(file.path, file.name))
+    const imported = await import(path.join(file.path, file.name))
+    const exports =
+      imported.default !== null && typeof imported.default === "object"
+        ? { ...imported, default: undefined, ...imported.default }
+        : imported
 
     routes.push({
       url,
